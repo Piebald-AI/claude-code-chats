@@ -7,6 +7,8 @@ import {
   Eye,
   EyeOff,
   Brain,
+  Copy,
+  Check,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -104,53 +106,85 @@ interface MessageTextProps {
 }
 
 const MessageText: React.FC<MessageTextProps> = ({ content }) => {
+  const [copied, setCopied] = useState(false);
+
   if (!content.trim()) return null;
 
   const processedContent = processBackspaces(content);
 
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(processedContent);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error('Failed to copy text:', err);
+    }
+  };
+
   return (
-    <div className="prose prose-sm max-w-none dark:prose-invert">
-      <ReactMarkdown
-        components={{
-          code: ({ className, children, ...props }) => {
-            // Check if this is inline code by looking at the parent node
-            const isInline =
-              !className?.includes("language-") &&
-              !(children as string).includes("\n");
-
-            // Handle inline code (e.g., `code` in text)
-            if (isInline) {
-              // Always use regular inline code styling for inline code
-              return (
-                <code
-                  className="bg-gray-100 dark:bg-gray-800 px-1 py-0.5 rounded text-sm font-mono"
-                  {...props}
-                >
-                  {children}
-                </code>
-              );
-            }
-
-            // For block code, extract language from className (format: language-xxx)
-            const match = /language-(\w+)/.exec(className || "");
-            const language = match ? match[1] : "text";
-
-            return (
-              <CodeBlock
-                language={language}
-                code={String(children).replace(/\n$/, "")}
-              />
-            );
-          },
-          pre: ({ children }) => {
-            // Don't wrap code blocks in additional pre tags since CodeBlock handles it
-            return <>{children}</>;
-          },
-        }}
-        remarkPlugins={[remarkGfm]}
+    <div className="group relative">
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={handleCopy}
+        className="absolute top-0 right-0 h-6 w-6 p-0 opacity-0 group-hover:opacity-100 transition-opacity z-10"
       >
-        {processedContent}
-      </ReactMarkdown>
+        {copied ? (
+          <Check className="h-3 w-3" />
+        ) : (
+          <Copy className="h-3 w-3" />
+        )}
+      </Button>
+      <div className="prose prose-sm max-w-none dark:prose-invert">
+        <ReactMarkdown
+          components={{
+            code: ({ className, children, ...props }) => {
+              const childText =
+                typeof children === "string"
+                  ? children
+                  : Array.isArray(children)
+                  ? children.join("")
+                  : "";
+              // Check if this is inline code by looking at the parent node
+              const isInline =
+                !className?.includes("language-") &&
+                !childText.includes("\n");
+
+              // Handle inline code (e.g., `code` in text)
+              if (isInline) {
+                // Always use regular inline code styling for inline code
+                return (
+                  <code
+                    className="bg-gray-100 dark:bg-gray-800 px-1 py-0.5 rounded text-sm font-mono"
+                    {...props}
+                  >
+                    {childText}
+                  </code>
+                );
+              }
+
+              // For block code, extract language from className (format: language-xxx)
+              const match = /language-(\w+)/.exec(className || "");
+              const language = match ? match[1] : "text";
+
+              return (
+                <CodeBlock
+                  language={language}
+                  code={String(children).replace(/\n$/, "")}
+                />
+              );
+            },
+            pre: ({ children }) => {
+              // Don't wrap code blocks in additional pre tags since CodeBlock handles it
+              return <>{children}</>;
+            },
+          }}
+          remarkPlugins={[remarkGfm]}
+        >
+          {processedContent}
+        </ReactMarkdown>
+      </div>
     </div>
   );
 };
@@ -396,26 +430,57 @@ interface ThinkingBlockProps {
 
 const ThinkingBlock: React.FC<ThinkingBlockProps> = ({ block }) => {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [copiedThinking, setCopiedThinking] = useState(false);
+  const processedThinking = processBackspaces(block.thinking || '');
+
+  const handleCopyThinking = async () => {
+    try {
+      await navigator.clipboard.writeText(processedThinking);
+      setCopiedThinking(true);
+      setTimeout(() => setCopiedThinking(false), 2000);
+    } catch (err) {
+      console.error('Failed to copy thinking:', err);
+    }
+  };
 
   return (
-    <div className="border border-purple-200 rounded-lg bg-purple-50 dark:bg-purple-950/50 dark:border-purple-800">
+    <div className="group border border-purple-200 rounded-lg bg-purple-50 dark:bg-purple-950/50 dark:border-purple-800">
       <Collapsible open={isExpanded} onOpenChange={setIsExpanded}>
-        <CollapsibleTrigger asChild>
-          <Button
-            variant="ghost"
-            className="w-full justify-start p-3 h-auto text-left hover:bg-purple-100 dark:hover:bg-purple-900/50"
-          >
-            <div className="flex items-center gap-2">
-              {isExpanded ? (
-                <ChevronDown className="h-4 w-4" />
+        <div className="relative">
+          <CollapsibleTrigger asChild>
+            <Button
+              variant="ghost"
+              className="w-full justify-start p-3 pr-10 h-auto text-left hover:bg-purple-100 dark:hover:bg-purple-900/50"
+            >
+              <div className="flex items-center gap-2">
+                {isExpanded ? (
+                  <ChevronDown className="h-4 w-4" />
+                ) : (
+                  <ChevronRight className="h-4 w-4" />
+                )}
+                <Brain className="h-4 w-4 text-purple-600 dark:text-purple-400" />
+                <span className="font-medium">Thinking</span>
+              </div>
+            </Button>
+          </CollapsibleTrigger>
+          <div className="absolute top-2.5 right-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={(event) => {
+                event.stopPropagation();
+                handleCopyThinking();
+              }}
+              className="h-6 w-6 p-0 pointer-events-auto"
+            >
+              {copiedThinking ? (
+                <Check className="h-3 w-3" />
               ) : (
-                <ChevronRight className="h-4 w-4" />
+                <Copy className="h-3 w-3" />
               )}
-              <Brain className="h-4 w-4 text-purple-600 dark:text-purple-400" />
-              <span className="font-medium">Thinking</span>
-            </div>
-          </Button>
-        </CollapsibleTrigger>
+            </Button>
+          </div>
+        </div>
 
         <CollapsibleContent>
           <div className="px-3 pb-3">

@@ -142,8 +142,11 @@ export const ChatViewer: React.FC<ChatViewerProps> = ({ selectedSession }) => {
       {/* Messages */}
       <div className="flex-1 overflow-y-auto" ref={messagesContainerRef}>
         <div className="max-w-4xl mx-auto p-4">
-          {messages?.map((message) => (
-            <MessageBlock key={message.uuid} message={message} />
+          {messages?.map((message, index) => (
+            <MessageBlock
+              key={message.uuid ? `${message.uuid}-${index}` : `message-${index}`}
+              message={message}
+            />
           ))}
           
           {(!messages || messages.length === 0) && (
@@ -176,7 +179,7 @@ const MessageBlock: React.FC<MessageBlockProps> = ({ message }) => {
 
   return (
     <div className={cn(
-      "group relative mb-6 rounded-lg border p-4",
+      "mb-6 rounded-lg border p-4",
       isUser && "bg-blue-50 border-blue-200 dark:bg-blue-950/50 dark:border-blue-800",
       isAssistant && "bg-gray-50 border-gray-200 dark:bg-gray-950/50 dark:border-gray-800"
     )}>
@@ -189,7 +192,7 @@ const MessageBlock: React.FC<MessageBlockProps> = ({ message }) => {
         )}>
           {isUser ? <User className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
         </div>
-        
+
         <div className="flex-1">
           <div className="flex items-center gap-2">
             <span className="font-medium text-sm">

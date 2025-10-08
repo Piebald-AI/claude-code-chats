@@ -59,8 +59,10 @@ export function NavProjects({ projects, selectedSession, onSelectSession }: NavP
               </CollapsibleTrigger>
               <CollapsibleContent>
                 <MinimalSidebarMenuSub>
-                  {project.chat_sessions.map((session) => (
-                    <MinimalSidebarMenuSubItem key={session.id}>
+                  {project.chat_sessions.map((session, index) => (
+                    <MinimalSidebarMenuSubItem
+                      key={`${project.path}-${session.id}-${index}`}
+                    >
                       <MinimalSidebarMenuSubButton
                         asChild
                         isActive={selectedSession?.id === session.id}
