@@ -8,4 +8,4 @@ A simple, fast local viewer for your Claude Code sessions.
 
 [MIT](./LICENSE)
 
-Copyright &copy; 2025 [Piebald LLC](https://piebald.ai).
+Copyright &copy; 2027 [Piebald LLC](https://piebald.ai).
